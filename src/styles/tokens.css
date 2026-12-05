@@ -8,28 +8,31 @@
 }
 
 :root {
-  /* Colours: "clear path" light theme */
+  /* Colour tokens: "clear path" light theme */
   --color-primary: #0b5e57;
   --color-primary-hover: #084a45;
   --color-primary-soft: #e3f1ee;
   --color-secondary: #14262e;
 
-  /* Amber only for progress and current/next step. Dark text only on --color-accent */
+  /* Warm amber: progress and current/next step. Dark text (#14262E) only on --color-accent */
   --color-accent: #f2b33d;
+  --color-accent-hover: #e5a52c;
   --color-accent-text: #8a5a00;
 
   --color-bg: #f6f8f7;
   --color-surface: #ffffff;
+  --color-surface-raised: #fcfdfd;
 
   --color-text: #14262e;
   --color-text-secondary: #47595f;
   --color-text-muted: #5e6f74;
 
-  /* --color-border is decorative only; controls use --color-border-control */
+  /* Decorative dividers vs. accessible control edges */
   --color-border: #dce3e1;
   --color-border-control: #7a8a8f;
   --color-focus: #1d6fd1;
 
+  /* Semantic states (word + icon always paired with colour) */
   --color-success: #1e6b34;
   --color-success-soft: #e7f4ea;
   --color-warning: #7a4d00;
@@ -71,8 +74,9 @@
   --radius-card: 12px;
   --radius-pill: 9999px;
 
-  /* Floating shadow only */
-  --shadow-float: 0 8px 24px rgba(20, 38, 46, 0.12), 0 2px 6px rgba(20, 38, 46, 0.06);
+  /* Depth & floating shadow */
+  --shadow-card: 0 2px 10px rgba(20, 38, 46, 0.05), 0 1px 2px rgba(20, 38, 46, 0.04);
+  --shadow-float: 0 12px 32px rgba(20, 38, 46, 0.12), 0 2px 6px rgba(20, 38, 46, 0.06);
 
   /* Touch target & motion */
   --touch-min: 44px;
@@ -88,11 +92,11 @@
 
 @media (min-width: 900px) {
   :root {
-    --text-display: 2.75rem;
-    --text-h1: 1.875rem;
-    --text-h2: 1.375rem;
-    --text-h3: 1.125rem;
+    --text-display: 2.75rem; /* 44px */
+    --text-h1: 1.875rem;     /* 30px */
+    --text-h2: 1.375rem;     /* 22px */
+    --text-h3: 1.125rem;     /* 18px */
     --page-padding: var(--space-8);
-    --section-gap: var(--space-12);
+    --section-gap: var(--space-16);
   }
 }

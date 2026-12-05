@@ -1,0 +1,184 @@
+.path-monolith {
+  position: relative;
+  padding: var(--space-4);
+  background: linear-gradient(160deg, var(--color-surface) 0%, #eaf3f0 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 600px) {
+  .path-monolith {
+    padding: var(--space-6);
+  }
+}
+
+.path-monolith__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.path-monolith__eyebrow {
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+/* Mobile & tablet (< 900px): vertical stack, NO overlap, always-visible connecting line */
+.path-monolith__track {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Continuous vertical Path line on phone (always visible) */
+.path-monolith__track::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 28px;
+  bottom: 28px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-primary) 65%, var(--color-accent) 100%);
+  z-index: 0;
+}
+
+.path-monolith__item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.path-monolith__node {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-top: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface);
+  border: 3px solid var(--color-primary);
+  color: var(--color-primary);
+  font-size: var(--text-small);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  transition:
+    background-color var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    color var(--motion-duration) var(--motion-ease);
+}
+
+.path-monolith__item--active .path-monolith__node {
+  background-color: var(--color-accent);
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+.path-monolith__card {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-min);
+  text-align: left;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-control);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-card);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform var(--motion-duration) var(--motion-ease),
+    border-color var(--motion-duration) var(--motion-ease),
+    background-color var(--motion-duration) var(--motion-ease);
+}
+
+.path-monolith__card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.path-monolith__item--active .path-monolith__card {
+  border-color: var(--color-primary);
+  border-top-color: var(--color-accent);
+  background-color: var(--color-surface-raised);
+}
+
+.path-monolith__card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.path-monolith__title {
+  font-size: var(--text-h3);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.path-monolith__summary {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+/* Desktop (>= 900px): stepped architectural Path with pixel-exact always-visible elbow connectors */
+@media (min-width: 900px) {
+  .path-monolith__track::before {
+    display: none;
+  }
+
+  .path-monolith__item {
+    width: calc(100% - 84px);
+  }
+
+  .path-monolith__item--step-1 {
+    margin-left: 0;
+  }
+
+  .path-monolith__item--step-2 {
+    margin-left: 28px;
+  }
+
+  .path-monolith__item--step-3 {
+    margin-left: 56px;
+  }
+
+  .path-monolith__item--step-4 {
+    margin-left: 84px;
+  }
+
+  .path-monolith__item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 48px;
+    bottom: -28px;
+    width: 28px;
+    border-left: 3px solid var(--color-primary);
+    border-bottom: 3px solid var(--color-primary);
+    border-bottom-left-radius: 10px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .path-monolith__item--step-3::after {
+    border-bottom-color: var(--color-accent);
+  }
+}
