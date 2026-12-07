@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PublicLayout } from '../../app/PublicLayout';
+import { useAuth } from '../../app/useAuth';
+import { Alert } from '../../ui/Alert';
 import { Badge } from '../../ui/Badge';
 import { LinkButton } from '../../ui/Button';
 import { PathMonolith } from '../../ui/PathMonolith';
@@ -76,6 +78,7 @@ const PATH_STAGES = [
 ];
 
 export function LandingPage() {
+  const { isAuthenticated } = useAuth();
   const [openFaqId, setOpenFaqId] = useState<string | null>(FAQS[0].id);
 
   useEffect(() => {
@@ -88,6 +91,14 @@ export function LandingPage() {
 
   return (
     <PublicLayout>
+      {isAuthenticated && (
+        <div className="container landing-signed-in-banner">
+          <Alert tone="success" title="You are signed in">
+            Your SkillSync account is ready. Courses and your learner dashboard are launching soon.
+          </Alert>
+        </div>
+      )}
+
       {/* 1. First screen: strong headline, one main button, and the Path */}
       <section className="landing-hero" aria-labelledby="hero-heading">
         <div className="container landing-hero__grid">

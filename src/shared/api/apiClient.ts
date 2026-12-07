@@ -38,6 +38,14 @@ export class ApiError extends Error {
 const REQUEST_TIMEOUT_MS = 15_000;
 const REFRESH_LOCK_NAME = 'skillsync-token-refresh';
 
+function resolveApiUrl(path: string): string {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '') ?? '';
+  if (!baseUrl || /^https?:\/\//i.test(path)) {
+    return path;
+  }
+  return `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 let inFlightRefresh: Promise<AuthTokens> | null = null;
 let onSessionExpiredHandler: (() => void) | null = null;
 
@@ -145,7 +153,7 @@ export async function refreshSessionSingleFlight(): Promise<AuthTokens> {
         return currentTokens;
       }
 
-      const response = await fetchWithTimeout('/auth/refresh', {
+      const response = await fetchWithTimeout(resolveApiUrl('/auth/refresh'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken: currentTokens.refreshToken }),
@@ -195,7 +203,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     }
   }
 
-  let response = await fetchWithTimeout(path, {
+  const requestUrl = resolveApiUrl(path);
+
+  let response = await fetchWithTimeout(requestUrl, {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -203,7 +213,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (response.status === 401 && auth) {
     const refreshed = await refreshSessionSingleFlight();
-    response = await fetchWithTimeout(path, {
+    response = await fetchWithTimeout(requestUrl, {
       method,
       headers: {
         ...headers,
