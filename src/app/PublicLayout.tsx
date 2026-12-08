@@ -56,6 +56,9 @@ export function PublicLayout({ children }: PublicLayoutProps) {
 
           <nav className="public-nav" aria-label="Main navigation">
             <div className="public-nav__anchors">
+              <Link to="/courses" className="public-nav__link">
+                Browse courses
+              </Link>
               <a href="/#how-it-works" className="public-nav__link">
                 How the Path works
               </a>
@@ -111,6 +114,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
           </div>
 
           <nav className="public-footer__links" aria-label="Footer links">
+            <Link to="/courses">Browse courses</Link>
             <Link to="/register">Create account</Link>
             <Link to="/login">Log in</Link>
             <a href="/#how-it-works">How the Path works</a>

@@ -4,6 +4,7 @@ import { PublicLayout } from './app/PublicLayout';
 import { ConfirmEmailPage } from './features/auth/ConfirmEmailPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
+import { CourseListPage } from './features/catalogue/CourseListPage';
 import { LandingPage } from './features/discovery/LandingPage';
 import { LinkButton } from './ui/Button';
 
@@ -43,6 +44,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/courses" element={<CourseListPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/confirm-email" element={<ConfirmEmailPage />} />
