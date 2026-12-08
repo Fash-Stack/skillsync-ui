@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from './useAuth';
+import { useOnlineStatus } from '../shared/hooks/useOnlineStatus';
+import { Badge } from '../ui/Badge';
 import { Button, LinkButton } from '../ui/Button';
 import './PublicLayout.css';
 
@@ -26,12 +28,24 @@ function BrandMark() {
 
 export function PublicLayout({ children }: PublicLayoutProps) {
   const { isAuthenticated, logout } = useAuth();
+  const isOnline = useOnlineStatus();
 
   return (
     <div className="public-shell">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
+
+      {!isOnline && (
+        <div className="offline-strip" role="status" aria-live="polite">
+          <div className="container offline-strip__inner">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M10 2L1 18h18L10 2zm-1 6h2v4H9V8zm0 6h2v2H9v-2z" />
+            </svg>
+            <span>You are offline. Reconnect to sign in or create an account.</span>
+          </div>
+        </div>
+      )}
 
       <header className="public-header">
         <div className="container public-header__inner">
@@ -57,9 +71,12 @@ export function PublicLayout({ children }: PublicLayoutProps) {
             </div>
 
             {isAuthenticated ? (
-              <Button variant="outline" size="small" onClick={() => void logout()}>
-                Log out
-              </Button>
+              <div className="public-nav__session">
+                <Badge tone="teal">Signed in</Badge>
+                <Button variant="outline" size="small" onClick={() => void logout()}>
+                  Log out
+                </Button>
+              </div>
             ) : (
               <>
                 <Link to="/login" className="public-nav__link">

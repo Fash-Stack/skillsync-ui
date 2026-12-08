@@ -132,6 +132,15 @@ a:hover {
   max-width: var(--container-reading);
 }
 
+.not-found-page {
+  padding-block: var(--space-12);
+}
+
+.not-found-page__desc {
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-6);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

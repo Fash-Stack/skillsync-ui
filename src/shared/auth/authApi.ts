@@ -62,6 +62,38 @@ export async function logoutUser(refreshToken: string): Promise<void> {
   });
 }
 
+export async function confirmEmail(userId: string, token: string): Promise<void> {
+  await apiRequest<void>('/auth/confirm-email', {
+    method: 'POST',
+    body: { userId, token },
+  });
+}
+
+export async function resendConfirmation(email: string): Promise<void> {
+  await apiRequest<void>('/auth/resend-confirmation', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+export async function forgotPassword(email: string): Promise<void> {
+  await apiRequest<void>('/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+export async function resetPassword(
+  email: string,
+  token: string,
+  newPassword: string
+): Promise<void> {
+  await apiRequest<void>('/auth/reset-password', {
+    method: 'POST',
+    body: { email, token, newPassword },
+  });
+}
+
 export function mapAuthError(error: unknown): string {
   if (!(error instanceof ApiError)) {
     return 'Something went wrong on our side. Please try again.';
@@ -75,6 +107,10 @@ export function mapAuthError(error: unknown): string {
     return 'Too many tries. Wait one minute before trying again.';
   }
 
+  if (error.status === 403) {
+    return 'You do not have access to do this.';
+  }
+
   switch (error.code) {
     case 'Identity.InvalidEmail':
       return 'Enter a valid email address.';
@@ -86,9 +122,18 @@ export function mapAuthError(error: unknown): string {
       return 'Email or password is not correct.';
     case 'Identity.AccountLocked':
       return 'Too many tries. Wait a few minutes before logging in again.';
+    case 'Identity.EmailNotConfirmed':
+      return 'Confirm your email address before logging in.';
+    case 'Identity.InvalidEmailConfirmationLink':
+      return 'This confirmation link is not valid or has already been used.';
+    case 'Identity.InvalidPasswordResetLink':
+      return 'This password reset link is not valid or has already been used.';
     case 'Identity.PasswordRequired':
       return 'Enter your password.';
     default:
+      if (error.status === 401) {
+        return 'Please log in again to continue.';
+      }
       if (error.status && error.status >= 500) {
         return 'Something went wrong on our side. Please try again.';
       }

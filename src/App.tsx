@@ -1,16 +1,33 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './app/AuthContext';
 import { PublicLayout } from './app/PublicLayout';
+import { ConfirmEmailPage } from './features/auth/ConfirmEmailPage';
+import { LoginPage } from './features/auth/LoginPage';
+import { RegisterPage } from './features/auth/RegisterPage';
 import { LandingPage } from './features/discovery/LandingPage';
 import { LinkButton } from './ui/Button';
 
 function PendingAuthScreen({ title, description }: { title: string; description: string }) {
   return (
     <PublicLayout>
-      <div className="container reading-container" style={{ paddingBlock: 'var(--space-12)' }}>
+      <div className="container reading-container not-found-page">
         <h1>{title}</h1>
-        <p style={{ color: 'var(--color-text-secondary)', marginBottom: 'var(--space-6)' }}>
-          {description}
+        <p className="not-found-page__desc">{description}</p>
+        <LinkButton to="/login" variant="outline">
+          Back to log in
+        </LinkButton>
+      </div>
+    </PublicLayout>
+  );
+}
+
+function NotFoundScreen() {
+  return (
+    <PublicLayout>
+      <div className="container reading-container not-found-page">
+        <h1>Page not found</h1>
+        <p className="not-found-page__desc">
+          The page you asked for could not be found.
         </p>
         <LinkButton to="/" variant="outline">
           Back to home
@@ -26,33 +43,37 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/confirm-email" element={<ConfirmEmailPage />} />
           <Route
-            path="/register"
+            path="/resend-confirmation"
             element={
               <PendingAuthScreen
-                title="Create your account"
-                description="The Register screen is next after you review the landing page."
+                title="Resend confirmation email"
+                description="This screen is next in the build order."
               />
             }
           />
           <Route
-            path="/login"
+            path="/forgot-password"
             element={
               <PendingAuthScreen
-                title="Log in"
-                description="The Log in screen is next after you review the landing page."
+                title="Forgot password"
+                description="This screen is next in the build order."
               />
             }
           />
           <Route
-            path="*"
+            path="/reset-password"
             element={
               <PendingAuthScreen
-                title="Page not found"
-                description="The page you asked for could not be found."
+                title="Reset password"
+                description="This screen is next in the build order."
               />
             }
           />
+          <Route path="*" element={<NotFoundScreen />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

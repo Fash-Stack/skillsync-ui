@@ -1,0 +1,85 @@
+.auth-form__header {
+  margin-bottom: var(--space-6);
+}
+
+.auth-form__title {
+  margin-bottom: var(--space-2);
+}
+
+.auth-form__subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-small);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-form__alert {
+  margin-bottom: var(--space-4);
+}
+
+/* 5-rule password checklist */
+.password-checklist {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3);
+  list-style: none;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.password-checklist__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.password-checklist__item--met {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.password-checklist__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.auth-form__status-note {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.auth-form__legal {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-small);
+  color: var(--color-text-muted);
+}
+
+.auth-form__switch {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+.auth-form__switch a {
+  font-weight: 700;
+}
+
+.auth-state-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
