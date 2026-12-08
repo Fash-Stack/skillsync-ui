@@ -1,10 +1,25 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './app/AuthContext';
 import { PublicLayout } from './app/PublicLayout';
+import { ConfirmEmailPage } from './features/auth/ConfirmEmailPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { LandingPage } from './features/discovery/LandingPage';
 import { LinkButton } from './ui/Button';
+
+function PendingAuthScreen({ title, description }: { title: string; description: string }) {
+  return (
+    <PublicLayout>
+      <div className="container reading-container not-found-page">
+        <h1>{title}</h1>
+        <p className="not-found-page__desc">{description}</p>
+        <LinkButton to="/login" variant="outline">
+          Back to log in
+        </LinkButton>
+      </div>
+    </PublicLayout>
+  );
+}
 
 function NotFoundScreen() {
   return (
@@ -30,6 +45,34 @@ export function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/confirm-email" element={<ConfirmEmailPage />} />
+          <Route
+            path="/resend-confirmation"
+            element={
+              <PendingAuthScreen
+                title="Resend confirmation email"
+                description="This screen is next in the build order."
+              />
+            }
+          />
+          <Route
+            path="/forgot-password"
+            element={
+              <PendingAuthScreen
+                title="Forgot password"
+                description="This screen is next in the build order."
+              />
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <PendingAuthScreen
+                title="Reset password"
+                description="This screen is next in the build order."
+              />
+            }
+          />
           <Route path="*" element={<NotFoundScreen />} />
         </Routes>
       </BrowserRouter>

@@ -70,6 +70,42 @@ describe('mapAuthError', () => {
     expect(
       mapAuthError(
         new ApiError({
+          kind: 'http',
+          status: 401,
+          code: 'Identity.EmailNotConfirmed',
+          detail: 'Confirm email',
+          message: 'Confirm email',
+        })
+      )
+    ).toBe('Confirm your email address before logging in.');
+
+    expect(
+      mapAuthError(
+        new ApiError({
+          kind: 'http',
+          status: 400,
+          code: 'Identity.InvalidEmailConfirmationLink',
+          detail: 'Invalid',
+          message: 'Invalid',
+        })
+      )
+    ).toBe('This confirmation link is not valid or has already been used.');
+
+    expect(
+      mapAuthError(
+        new ApiError({
+          kind: 'http',
+          status: 403,
+          code: null,
+          detail: null,
+          message: 'Forbidden',
+        })
+      )
+    ).toBe('You do not have access to do this.');
+
+    expect(
+      mapAuthError(
+        new ApiError({
           kind: 'network',
           status: null,
           code: 'Network.Offline',

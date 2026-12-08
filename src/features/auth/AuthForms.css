@@ -76,3 +76,10 @@
 .auth-form__switch a {
   font-weight: 700;
 }
+
+.auth-state-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}

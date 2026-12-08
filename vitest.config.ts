@@ -9,5 +9,6 @@ export default defineConfig({
     globals: true,
     css: false,
     pool: 'threads',
+    fileParallelism: false,
   },
 });

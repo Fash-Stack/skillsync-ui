@@ -9,7 +9,7 @@ import {
 } from '../../shared/auth/authApi';
 import { useOnlineStatus } from '../../shared/hooks/useOnlineStatus';
 import { Alert } from '../../ui/Alert';
-import { Button } from '../../ui/Button';
+import { Button, LinkButton } from '../../ui/Button';
 import { TextField } from '../../ui/TextField';
 import { AuthLayout } from './AuthLayout';
 import './AuthForms.css';
@@ -29,7 +29,7 @@ function isEmailShapeValid(value: string): boolean {
 export function RegisterPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated } = useAuth();
   const isOnline = useOnlineStatus();
 
   const returnTo = getSafeReturnTo(searchParams.get('returnTo'));
@@ -42,14 +42,18 @@ export function RegisterPage() {
   const [isDuplicateEmail, setIsDuplicateEmail] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [rateLimitSeconds, setRateLimitSeconds] = useState(0);
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
 
   const alertRef = useRef<HTMLDivElement | null>(null);
   const emailRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
+  const checkEmailHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
-    document.title = 'Create your account — SkillSync';
-  }, []);
+    document.title = registeredEmail
+      ? 'Check your email — SkillSync'
+      : 'Create your account — SkillSync';
+  }, [registeredEmail]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -70,6 +74,12 @@ export function RegisterPage() {
       alertRef.current?.focus();
     }
   }, [formError]);
+
+  useEffect(() => {
+    if (registeredEmail) {
+      checkEmailHeadingRef.current?.focus();
+    }
+  }, [registeredEmail]);
 
   const passwordRules = evaluatePasswordRules(password);
   const allPasswordRulesMet = passwordRules.every((rule) => rule.met);
@@ -101,6 +111,9 @@ export function RegisterPage() {
 
     try {
       await registerUser(trimmedEmail, password);
+      setIsSubmitting(false);
+      setPassword('');
+      setRegisteredEmail(trimmedEmail);
     } catch (error) {
       setIsSubmitting(false);
 
@@ -131,25 +144,49 @@ export function RegisterPage() {
       }
 
       setFormError(mapAuthError(error));
-      return;
-    }
-
-    // Registration succeeded; automatically sign in and return to earlier page
-    try {
-      await login(trimmedEmail, password);
-      navigate(returnTo, { replace: true });
-    } catch {
-      setIsSubmitting(false);
-      navigate('/login', {
-        replace: true,
-        state: {
-          email: trimmedEmail,
-          infoMessage: 'Account created. Please log in.',
-          returnTo,
-        },
-      });
     }
   };
+
+  if (registeredEmail) {
+    return (
+      <AuthLayout
+        panelTitle="Check your email"
+        panelText="Confirm your email address so we know it belongs to you, then log in to start."
+      >
+        <div className="auth-form__header">
+          <h1 ref={checkEmailHeadingRef} tabIndex={-1} className="auth-form__title">
+            Check your email
+          </h1>
+          <p className="auth-form__subtitle">
+            We sent a confirmation link to your email address.
+          </p>
+        </div>
+
+        <Alert tone="info" className="auth-form__alert">
+          Open the link in that email to confirm your account before logging in.
+        </Alert>
+
+        <div className="auth-state-actions">
+          <LinkButton
+            to="/login"
+            state={{ email: registeredEmail, returnTo }}
+            variant="primary"
+            fullWidth
+          >
+            Go to log in
+          </LinkButton>
+          <LinkButton
+            to="/resend-confirmation"
+            state={{ email: registeredEmail }}
+            variant="outline"
+            fullWidth
+          >
+            Resend confirmation email
+          </LinkButton>
+        </div>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout
@@ -179,9 +216,7 @@ export function RegisterPage() {
               </Link>
             </>
           )}
-          {rateLimitSeconds > 0 && (
-            <span> ({rateLimitSeconds}s)</span>
-          )}
+          {rateLimitSeconds > 0 && <span> ({rateLimitSeconds}s)</span>}
         </Alert>
       )}
 
