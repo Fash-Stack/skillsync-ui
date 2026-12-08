@@ -3,7 +3,7 @@ import './TextField.css';
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   label: string;
-  type?: 'text' | 'email' | 'password';
+  type?: 'text' | 'email' | 'password' | 'number' | 'url';
   hint?: string;
   error?: string | null;
 }

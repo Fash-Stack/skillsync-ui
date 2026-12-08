@@ -1,0 +1,43 @@
+.ui-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  padding-block: var(--space-1);
+}
+
+.ui-check__input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.ui-check__input:disabled {
+  cursor: not-allowed;
+}
+
+.ui-check__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ui-check__label {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.ui-check__input:disabled + .ui-check__body .ui-check__label {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.ui-check__hint {
+  font-size: var(--text-small);
+  color: var(--color-text-muted);
+}

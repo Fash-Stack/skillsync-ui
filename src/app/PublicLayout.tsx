@@ -27,7 +27,8 @@ function BrandMark() {
 }
 
 export function PublicLayout({ children }: PublicLayoutProps) {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, roles, logout } = useAuth();
+  const isInstructor = isAuthenticated && roles.includes('Instructor');
   const isOnline = useOnlineStatus();
 
   return (
@@ -75,7 +76,17 @@ export function PublicLayout({ children }: PublicLayoutProps) {
 
             {isAuthenticated ? (
               <div className="public-nav__session">
-                <Badge tone="teal">Signed in</Badge>
+                {isInstructor && (
+                  <Link
+                    to="/instructor/courses"
+                    className="public-nav__link public-nav__instructor"
+                  >
+                    My courses
+                  </Link>
+                )}
+                <Badge tone="teal" className="public-nav__badge">
+                  Signed in
+                </Badge>
                 <Button variant="outline" size="small" onClick={() => void logout()}>
                   Log out
                 </Button>
@@ -114,6 +125,9 @@ export function PublicLayout({ children }: PublicLayoutProps) {
           </div>
 
           <nav className="public-footer__links" aria-label="Footer links">
+            {isInstructor && (
+              <Link to="/instructor/courses">My courses</Link>
+            )}
             <Link to="/courses">Browse courses</Link>
             <Link to="/register">Create account</Link>
             <Link to="/login">Log in</Link>

@@ -2,7 +2,13 @@ import { Link, type LinkProps } from 'react-router-dom';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import './Button.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'text' | 'on-dark';
+export type ButtonVariant =
+  | 'primary'
+  | 'secondary'
+  | 'outline'
+  | 'text'
+  | 'on-dark'
+  | 'danger';
 
 interface BaseProps {
   variant?: ButtonVariant;

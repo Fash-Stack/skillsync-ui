@@ -6,6 +6,9 @@ import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { CourseListPage } from './features/catalogue/CourseListPage';
 import { LandingPage } from './features/discovery/LandingPage';
+import { CreateCoursePage } from './features/instructor/CreateCoursePage';
+import { InstructorCoursesPage } from './features/instructor/InstructorCoursesPage';
+import { InstructorCourseWorkspacePage } from './features/instructor/InstructorCourseWorkspacePage';
 import { LinkButton } from './ui/Button';
 
 function PendingAuthScreen({ title, description }: { title: string; description: string }) {
@@ -45,6 +48,12 @@ export function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/courses" element={<CourseListPage />} />
+          <Route path="/instructor/courses" element={<InstructorCoursesPage />} />
+          <Route path="/instructor/courses/new" element={<CreateCoursePage />} />
+          <Route
+            path="/instructor/courses/:courseId"
+            element={<InstructorCourseWorkspacePage />}
+          />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/confirm-email" element={<ConfirmEmailPage />} />
