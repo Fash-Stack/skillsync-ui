@@ -105,6 +105,20 @@
   white-space: nowrap;
 }
 
+.public-nav__instructor {
+  white-space: nowrap;
+}
+
+@media (max-width: 599px) {
+  .public-nav__badge {
+    display: none;
+  }
+
+  .public-nav__instructor {
+    padding-inline: var(--space-2);
+  }
+}
+
 @media (min-width: 600px) {
   .public-nav__cta {
     padding-inline: var(--space-4);

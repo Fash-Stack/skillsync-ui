@@ -80,6 +80,16 @@
   color: var(--color-text);
 }
 
+.ui-btn--danger {
+  background-color: var(--color-error);
+  color: #ffffff;
+}
+
+.ui-btn--danger:hover:not(:disabled) {
+  background-color: #8f1f18;
+  color: #ffffff;
+}
+
 .ui-btn--small {
   font-size: var(--text-small);
   padding: 0 var(--space-4);
