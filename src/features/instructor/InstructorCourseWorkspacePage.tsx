@@ -68,8 +68,10 @@ function InstructorCourseWorkspaceContent() {
   const isOnline = useOnlineStatus();
 
   const [course, setCourse] = useState<CourseDetail | null>(null);
-  const [status, setStatus] = useState<LoadStatus>('loading');
-  const [loadError, setLoadError] = useState<unknown>(null);
+  const [status, setStatus] = useState<LoadStatus>(courseId ? 'loading' : 'error');
+  const [loadError, setLoadError] = useState<unknown>(
+    courseId ? null : new Error('Missing course id')
+  );
   const [reloadKey, setReloadKey] = useState(0);
 
   const [busy, setBusy] = useState<string | null>(null);
@@ -88,14 +90,7 @@ function InstructorCourseWorkspaceContent() {
   const focusedHeadingRef = useRef(false);
 
   useEffect(() => {
-    if (!isOnline) return;
-
-    if (!courseId) {
-      setCourse(null);
-      setLoadError(new Error('Missing course id'));
-      setStatus('error');
-      return;
-    }
+    if (!courseId || !isOnline) return;
 
     let cancelled = false;
 

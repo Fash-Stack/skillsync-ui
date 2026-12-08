@@ -89,7 +89,8 @@ export function CurriculumEditor({
   const [lessonErrors, setLessonErrors] = useState<LessonErrors>({});
 
   const [confirm, setConfirm] = useState<ConfirmTarget | null>(null);
-  const [focusTarget, setFocusTarget] = useState<string | null>(null);
+  const [focusNonce, setFocusNonce] = useState(0);
+  const focusTargetRef = useRef<string | null>(null);
 
   const errorRef = useRef<HTMLDivElement | null>(null);
   const sectionTitleRef = useRef<HTMLInputElement | null>(null);
@@ -118,11 +119,17 @@ export function CurriculumEditor({
   }, [confirm]);
 
   useEffect(() => {
-    if (!focusTarget) return;
+    const target = focusTargetRef.current;
+    if (!target) return;
 
-    document.getElementById(focusTarget)?.focus();
-    setFocusTarget(null);
-  }, [course, focusTarget]);
+    focusTargetRef.current = null;
+    document.getElementById(target)?.focus();
+  }, [course, focusNonce]);
+
+  const scheduleFocus = (target: string) => {
+    focusTargetRef.current = target;
+    setFocusNonce((value) => value + 1);
+  };
 
   const isBusy = busyKey !== null;
   const actionsDisabled = disabled || isBusy;
@@ -193,7 +200,7 @@ export function CurriculumEditor({
     );
 
     if (ok && newSectionId) {
-      setFocusTarget(`section-${newSectionId}`);
+      scheduleFocus(`section-${newSectionId}`);
     }
   };
 
@@ -212,7 +219,7 @@ export function CurriculumEditor({
     );
 
     if (ok) {
-      setFocusTarget(`section-${section.id}`);
+      scheduleFocus(`section-${section.id}`);
     }
   };
 
@@ -297,7 +304,7 @@ export function CurriculumEditor({
     );
 
     if (ok && newLessonId) {
-      setFocusTarget(`lesson-${newLessonId}`);
+      scheduleFocus(`lesson-${newLessonId}`);
     }
   };
 
@@ -317,7 +324,7 @@ export function CurriculumEditor({
     );
 
     if (ok) {
-      setFocusTarget(`lesson-${lesson.id}`);
+      scheduleFocus(`lesson-${lesson.id}`);
     }
   };
 
@@ -331,7 +338,7 @@ export function CurriculumEditor({
     setConfirm(null);
 
     if (triggerId) {
-      setFocusTarget(triggerId);
+      scheduleFocus(triggerId);
     }
   };
 
@@ -349,7 +356,7 @@ export function CurriculumEditor({
 
       if (ok) {
         setConfirm(null);
-        setFocusTarget('curriculum-heading');
+        scheduleFocus('curriculum-heading');
       }
     } else {
       const ok = await run(
@@ -360,7 +367,7 @@ export function CurriculumEditor({
 
       if (ok) {
         setConfirm(null);
-        setFocusTarget(`section-${current.sectionId}`);
+        scheduleFocus(`section-${current.sectionId}`);
       }
     }
   };
