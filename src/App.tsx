@@ -4,6 +4,8 @@ import { PublicLayout } from './app/PublicLayout';
 import { ConfirmEmailPage } from './features/auth/ConfirmEmailPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
+import { ReviewCoursePage } from './features/admin/ReviewCoursePage';
+import { ReviewQueuePage } from './features/admin/ReviewQueuePage';
 import { CourseListPage } from './features/catalogue/CourseListPage';
 import { LandingPage } from './features/discovery/LandingPage';
 import { CreateCoursePage } from './features/instructor/CreateCoursePage';
@@ -53,6 +55,11 @@ export function App() {
           <Route
             path="/instructor/courses/:courseId"
             element={<InstructorCourseWorkspacePage />}
+          />
+          <Route path="/admin/reviews" element={<ReviewQueuePage />} />
+          <Route
+            path="/admin/reviews/:courseId"
+            element={<ReviewCoursePage />}
           />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />

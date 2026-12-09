@@ -29,6 +29,7 @@ function BrandMark() {
 export function PublicLayout({ children }: PublicLayoutProps) {
   const { isAuthenticated, roles, logout } = useAuth();
   const isInstructor = isAuthenticated && roles.includes('Instructor');
+  const isAdmin = isAuthenticated && roles.includes('Admin');
   const isOnline = useOnlineStatus();
 
   return (
@@ -76,6 +77,11 @@ export function PublicLayout({ children }: PublicLayoutProps) {
 
             {isAuthenticated ? (
               <div className="public-nav__session">
+                {isAdmin && (
+                  <Link to="/admin/reviews" className="public-nav__link">
+                    Review queue
+                  </Link>
+                )}
                 {isInstructor && (
                   <Link
                     to="/instructor/courses"
