@@ -385,7 +385,7 @@ function InstructorCourseWorkspaceContent() {
             </Alert>
           )}
 
-          {actionError && (
+          {actionError !== null && (
             <div className="instructor-alert-block">
               <Alert
                 ref={actionAlertRef}

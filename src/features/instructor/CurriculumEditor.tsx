@@ -390,7 +390,7 @@ export function CurriculumEditor({
         </p>
       </div>
 
-      {error && (
+      {error !== null && (
         <div className="instructor-alert-block">
           <Alert
             ref={errorRef}
