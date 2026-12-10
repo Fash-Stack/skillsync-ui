@@ -10,6 +10,9 @@ const LandingPage = lazy(() =>
 const CourseListPage = lazy(() =>
   import('./features/catalogue/CourseListPage').then((m) => ({ default: m.CourseListPage }))
 );
+const CourseDetailPage = lazy(() =>
+  import('./features/catalogue/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage }))
+);
 const InstructorCoursesPage = lazy(() =>
   import('./features/instructor/InstructorCoursesPage').then((m) => ({ default: m.InstructorCoursesPage }))
 );
@@ -91,6 +94,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/courses" element={<CourseListPage />} />
+            <Route path="/courses/:courseId" element={<CourseDetailPage />} />
             <Route path="/instructor/courses" element={<InstructorCoursesPage />} />
             <Route path="/instructor/courses/new" element={<CreateCoursePage />} />
             <Route

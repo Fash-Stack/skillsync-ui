@@ -1,0 +1,14 @@
+.course-detail { padding: 2rem 0; }
+.course-detail__title { margin: 0.5rem 0; }
+.course-detail__meta { display: flex; gap: 1rem; color: var(--color-text-secondary); }
+.course-detail__desc { max-width: 60ch; }
+.course-detail__section { margin-top: 1.5rem; }
+.course-detail__section-title { margin-bottom: 0.5rem; }
+.course-detail__lessons { list-style: none; padding: 0; margin: 0; }
+.course-detail__lesson { padding: 0.75rem 0; border-bottom: 1px solid var(--color-border, #eee); }
+.course-detail__lesson-main { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.course-detail__lesson-title { font-weight: 600; }
+.course-detail__lesson-meta { color: var(--color-text-secondary); font-size: 0.875rem; }
+.course-detail__preview { margin-top: 0.5rem; }
+.course-detail__video { width: 100%; max-width: 640px; border-radius: 8px; }
+.course-detail__empty { color: var(--color-text-secondary); }

@@ -1,4 +1,5 @@
 import { apiRequest } from '../../shared/api/apiClient';
+import type { CourseDetail } from '../instructor/instructorApi';
 
 export interface PagedResult<T> {
   items: T[];
@@ -30,4 +31,21 @@ export function listPublishedCourses(
   });
 
   return apiRequest<PagedResult<CourseListItem>>(`/courses?${params.toString()}`);
+}
+
+export function getPublishedCourse(courseId: string): Promise<CourseDetail> {
+  return apiRequest<CourseDetail>(`/courses/${courseId}`);
+}
+
+export interface FreePreviewPlayLink {
+  playUrl: string;
+}
+
+export function getFreePreviewPlayLink(
+  courseId: string,
+  lessonId: string
+): Promise<FreePreviewPlayLink> {
+  return apiRequest<FreePreviewPlayLink>(
+    `/courses/${courseId}/lessons/${lessonId}/video/preview-play`
+  );
 }
