@@ -1,17 +1,57 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './app/AuthContext';
 import { PublicLayout } from './app/PublicLayout';
-import { ConfirmEmailPage } from './features/auth/ConfirmEmailPage';
-import { LoginPage } from './features/auth/LoginPage';
-import { RegisterPage } from './features/auth/RegisterPage';
-import { ReviewCoursePage } from './features/admin/ReviewCoursePage';
-import { ReviewQueuePage } from './features/admin/ReviewQueuePage';
-import { CourseListPage } from './features/catalogue/CourseListPage';
-import { LandingPage } from './features/discovery/LandingPage';
-import { CreateCoursePage } from './features/instructor/CreateCoursePage';
-import { InstructorCoursesPage } from './features/instructor/InstructorCoursesPage';
-import { InstructorCourseWorkspacePage } from './features/instructor/InstructorCourseWorkspacePage';
 import { LinkButton } from './ui/Button';
+
+const LandingPage = lazy(() =>
+  import('./features/discovery/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+const CourseListPage = lazy(() =>
+  import('./features/catalogue/CourseListPage').then((m) => ({ default: m.CourseListPage }))
+);
+const InstructorCoursesPage = lazy(() =>
+  import('./features/instructor/InstructorCoursesPage').then((m) => ({ default: m.InstructorCoursesPage }))
+);
+const CreateCoursePage = lazy(() =>
+  import('./features/instructor/CreateCoursePage').then((m) => ({ default: m.CreateCoursePage }))
+);
+const InstructorCourseWorkspacePage = lazy(() =>
+  import('./features/instructor/InstructorCourseWorkspacePage').then((m) => ({ default: m.InstructorCourseWorkspacePage }))
+);
+const ReviewQueuePage = lazy(() =>
+  import('./features/admin/ReviewQueuePage').then((m) => ({ default: m.ReviewQueuePage }))
+);
+const ReviewCoursePage = lazy(() =>
+  import('./features/admin/ReviewCoursePage').then((m) => ({ default: m.ReviewCoursePage }))
+);
+const RegisterPage = lazy(() =>
+  import('./features/auth/RegisterPage').then((m) => ({ default: m.RegisterPage }))
+);
+const LoginPage = lazy(() =>
+  import('./features/auth/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const ConfirmEmailPage = lazy(() =>
+  import('./features/auth/ConfirmEmailPage').then((m) => ({ default: m.ConfirmEmailPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        minHeight: '60vh',
+        display: 'grid',
+        placeItems: 'center',
+        color: 'var(--color-text-secondary)',
+        fontSize: 'var(--text-body)',
+      }}
+    >
+      Loading…
+    </div>
+  );
+}
 
 function PendingAuthScreen({ title, description }: { title: string; description: string }) {
   return (
@@ -47,52 +87,54 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/courses" element={<CourseListPage />} />
-          <Route path="/instructor/courses" element={<InstructorCoursesPage />} />
-          <Route path="/instructor/courses/new" element={<CreateCoursePage />} />
-          <Route
-            path="/instructor/courses/:courseId"
-            element={<InstructorCourseWorkspacePage />}
-          />
-          <Route path="/admin/reviews" element={<ReviewQueuePage />} />
-          <Route
-            path="/admin/reviews/:courseId"
-            element={<ReviewCoursePage />}
-          />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/confirm-email" element={<ConfirmEmailPage />} />
-          <Route
-            path="/resend-confirmation"
-            element={
-              <PendingAuthScreen
-                title="Resend confirmation email"
-                description="This screen is next in the build order."
-              />
-            }
-          />
-          <Route
-            path="/forgot-password"
-            element={
-              <PendingAuthScreen
-                title="Forgot password"
-                description="This screen is next in the build order."
-              />
-            }
-          />
-          <Route
-            path="/reset-password"
-            element={
-              <PendingAuthScreen
-                title="Reset password"
-                description="This screen is next in the build order."
-              />
-            }
-          />
-          <Route path="*" element={<NotFoundScreen />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/courses" element={<CourseListPage />} />
+            <Route path="/instructor/courses" element={<InstructorCoursesPage />} />
+            <Route path="/instructor/courses/new" element={<CreateCoursePage />} />
+            <Route
+              path="/instructor/courses/:courseId"
+              element={<InstructorCourseWorkspacePage />}
+            />
+            <Route path="/admin/reviews" element={<ReviewQueuePage />} />
+            <Route
+              path="/admin/reviews/:courseId"
+              element={<ReviewCoursePage />}
+            />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/confirm-email" element={<ConfirmEmailPage />} />
+            <Route
+              path="/resend-confirmation"
+              element={
+                <PendingAuthScreen
+                  title="Resend confirmation email"
+                  description="This screen is next in the build order."
+                />
+              }
+            />
+            <Route
+              path="/forgot-password"
+              element={
+                <PendingAuthScreen
+                  title="Forgot password"
+                  description="This screen is next in the build order."
+                />
+              }
+            />
+            <Route
+              path="/reset-password"
+              element={
+                <PendingAuthScreen
+                  title="Reset password"
+                  description="This screen is next in the build order."
+                />
+              }
+            />
+            <Route path="*" element={<NotFoundScreen />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </AuthProvider>
   );
