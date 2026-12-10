@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { setOnSessionExpired } from '../shared/api/apiClient';
 import { loginUser, logoutUser } from '../shared/auth/authApi';
+import { fetchMe, type MeData } from '../shared/auth/useMe';
 import {
   clearStoredTokens,
   getStoredTokens,
@@ -19,6 +20,15 @@ import { AuthContext, type AuthContextValue } from './authContextObject';
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [tokens, setTokensState] = useState<AuthTokens | null>(() => getStoredTokens());
   const [sessionMessage, setSessionMessage] = useState<string | null>(null);
+  const [me, setMe] = useState<MeData>(null);
+
+  // Fetch /auth/me on startup if a session already exists
+  useEffect(() => {
+    if (getStoredTokens()) {
+      void fetchMe().then(setMe);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const syncFromStorage = useCallback(() => {
     setTokensState(getStoredTokens());
@@ -57,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (email: string, password: string) => {
       const nextTokens = await loginUser(email, password);
       setTokens(nextTokens);
+      // Fetch profile after login; never throws
+      void fetchMe().then(setMe);
     },
     [setTokens]
   );
@@ -72,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       clearStoredTokens();
       setTokensState(null);
+      setMe(null);
     }
   }, []);
 
@@ -89,13 +102,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(tokens?.accessToken),
       userId: claims.userId,
       roles: claims.roles,
+      displayName: me?.displayName ?? null,
+      meRoles: me?.roles ?? claims.roles,
       sessionMessage,
       clearSessionMessage,
       setTokens,
       login,
       logout,
     }),
-    [tokens, claims, sessionMessage, clearSessionMessage, setTokens, login, logout]
+    [tokens, claims, me, sessionMessage, clearSessionMessage, setTokens, login, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

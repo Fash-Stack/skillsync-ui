@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './app/AuthContext';
 import { PublicLayout } from './app/PublicLayout';
 import { LinkButton } from './ui/Button';
+import { DashboardRouter } from './features/dashboard/DashboardRouter';
 
 const LandingPage = lazy(() =>
   import('./features/discovery/LandingPage').then((m) => ({ default: m.LandingPage }))
@@ -36,6 +37,15 @@ const LoginPage = lazy(() =>
 );
 const ConfirmEmailPage = lazy(() =>
   import('./features/auth/ConfirmEmailPage').then((m) => ({ default: m.ConfirmEmailPage }))
+);
+const StudentDashboard = lazy(() =>
+  import('./features/dashboard/StudentDashboard').then((m) => ({ default: m.StudentDashboard }))
+);
+const InstructorDashboard = lazy(() =>
+  import('./features/dashboard/InstructorDashboard').then((m) => ({ default: m.InstructorDashboard }))
+);
+const AdminDashboard = lazy(() =>
+  import('./features/dashboard/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
 
 function RouteFallback() {
@@ -109,6 +119,11 @@ export function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/confirm-email" element={<ConfirmEmailPage />} />
+            {/* Dashboard routes */}
+            <Route path="/dashboard" element={<DashboardRouter />} />
+            <Route path="/dashboard/student" element={<StudentDashboard />} />
+            <Route path="/dashboard/instructor" element={<InstructorDashboard />} />
+            <Route path="/dashboard/admin" element={<AdminDashboard />} />
             <Route
               path="/resend-confirmation"
               element={

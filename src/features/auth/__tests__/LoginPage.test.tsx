@@ -12,6 +12,7 @@ function renderLogin() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/" element={<div>Home destination</div>} />
+          <Route path="/dashboard" element={<div>Dashboard destination</div>} />
         </Routes>
       </MemoryRouter>
     </AuthProvider>
@@ -99,7 +100,7 @@ describe('LoginPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
     await waitFor(() => {
-      expect(screen.getByText('Home destination')).toBeInTheDocument();
+      expect(screen.getByText('Dashboard destination')).toBeInTheDocument();
     });
 
     expect(getStoredTokens()).toEqual({ accessToken: 'acc-2', refreshToken: 'ref-2' });

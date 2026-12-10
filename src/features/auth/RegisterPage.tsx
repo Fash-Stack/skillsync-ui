@@ -35,8 +35,10 @@ export function RegisterPage() {
   const returnTo = getSafeReturnTo(searchParams.get('returnTo'));
 
   const [email, setEmail] = useState('');
+  const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
+  const [displayNameError, setDisplayNameError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [isDuplicateEmail, setIsDuplicateEmail] = useState(false);
@@ -46,6 +48,7 @@ export function RegisterPage() {
 
   const alertRef = useRef<HTMLDivElement | null>(null);
   const emailRef = useRef<HTMLInputElement | null>(null);
+  const displayNameRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
   const checkEmailHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
@@ -89,15 +92,35 @@ export function RegisterPage() {
     if (isSubmitting || rateLimitSeconds > 0 || !isOnline) return;
 
     setEmailError(null);
+    setDisplayNameError(null);
     setPasswordError(null);
     setFormError(null);
     setIsDuplicateEmail(false);
 
     const trimmedEmail = email.trim();
+    const trimmedDisplayName = displayName.trim();
 
     if (!isEmailShapeValid(trimmedEmail)) {
       setEmailError('Enter a valid email address.');
       emailRef.current?.focus();
+      return;
+    }
+
+    if (!trimmedDisplayName) {
+      setDisplayNameError('Enter a display name.');
+      displayNameRef.current?.focus();
+      return;
+    }
+
+    if (trimmedDisplayName.length > 100) {
+      setDisplayNameError('Keep your display name to 100 characters or fewer.');
+      displayNameRef.current?.focus();
+      return;
+    }
+
+    if (/[<>]/.test(trimmedDisplayName)) {
+      setDisplayNameError('Display names cannot contain < or > characters.');
+      displayNameRef.current?.focus();
       return;
     }
 
@@ -110,7 +133,7 @@ export function RegisterPage() {
     setIsSubmitting(true);
 
     try {
-      await registerUser(trimmedEmail, password);
+      await registerUser(trimmedEmail, password, trimmedDisplayName);
       setIsSubmitting(false);
       setPassword('');
       setRegisteredEmail(trimmedEmail);
@@ -127,6 +150,12 @@ export function RegisterPage() {
         if (error.code === 'Identity.InvalidEmail') {
           setEmailError(mapAuthError(error));
           emailRef.current?.focus();
+          return;
+        }
+
+        if (error.code === 'Identity.InvalidDisplayName') {
+          setDisplayNameError(mapAuthError(error));
+          displayNameRef.current?.focus();
           return;
         }
 
@@ -234,6 +263,23 @@ export function RegisterPage() {
             if (emailError) setEmailError(null);
           }}
           error={emailError}
+          disabled={isSubmitting}
+          required
+        />
+
+        <TextField
+          ref={displayNameRef}
+          label="Display name"
+          type="text"
+          name="displayName"
+          autoComplete="name"
+          hint="This is how your name appears on your courses. 1–100 characters."
+          value={displayName}
+          onChange={(e) => {
+            setDisplayName(e.target.value);
+            if (displayNameError) setDisplayNameError(null);
+          }}
+          error={displayNameError}
           disabled={isSubmitting}
           required
         />

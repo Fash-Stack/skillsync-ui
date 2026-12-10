@@ -14,6 +14,7 @@ export interface InstructorCourse {
   currency: string;
   status: CourseStatus;
   publishedAtUtc: string | null;
+  returnedReason: string | null;
 }
 
 export interface CourseLesson {
@@ -46,6 +47,7 @@ export interface CourseDetail {
   createdAtUtc: string;
   publishedAtUtc: string | null;
   sections: CourseSection[];
+  returnedReason: string | null;
 }
 
 export interface CreateCourseInput {
