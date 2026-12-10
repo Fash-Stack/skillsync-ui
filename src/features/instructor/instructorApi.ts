@@ -74,6 +74,27 @@ export interface AddLessonInput {
   position?: number;
 }
 
+export interface VideoUploadLink {
+  assetId: string;
+  uploadUrl: string;
+}
+
+export function requestVideoUploadLink(
+  courseId: string,
+  lessonId: string,
+  fileType: string,
+  fileSizeBytes: number
+): Promise<VideoUploadLink> {
+  return apiRequest<VideoUploadLink>(
+    `/courses/${courseId}/lessons/${lessonId}/video/upload-link`,
+    {
+      method: 'POST',
+      body: { fileType, fileSizeBytes },
+      auth: true,
+    }
+  );
+}
+
 const AUTH = { auth: true } as const;
 
 export function listMyCourses(

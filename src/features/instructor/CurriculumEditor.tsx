@@ -13,6 +13,7 @@ import {
   moveSection,
   removeLesson,
   removeSection,
+  requestVideoUploadLink,
   type CourseDetail,
   type CourseLesson,
   type CourseSection,
@@ -90,6 +91,29 @@ export function CurriculumEditor({
 
   const [confirm, setConfirm] = useState<ConfirmTarget | null>(null);
   const [focusNonce, setFocusNonce] = useState(0);
+
+  type UploadState = {
+    status: 'idle' | 'requesting' | 'uploading' | 'processing' | 'error';
+    progress: number;
+    error: string | null;
+    fileName: string | null;
+  };
+  const [uploadStates, setUploadStates] = useState<Record<string, UploadState>>({});
+
+  const getUploadState = (lessonId: string): UploadState =>
+    uploadStates[lessonId] ?? {
+      status: 'idle',
+      progress: 0,
+      error: null,
+      fileName: null,
+    };
+
+  const setUploadState = (lessonId: string, next: Partial<UploadState>) => {
+    setUploadStates((current) => ({
+      ...current,
+      [lessonId]: { ...getUploadState(lessonId), ...next },
+    }));
+  };
   const focusTargetRef = useRef<string | null>(null);
 
   const errorRef = useRef<HTMLDivElement | null>(null);
@@ -158,6 +182,77 @@ export function CurriculumEditor({
       return false;
     } finally {
       setBusyKey(null);
+    }
+  };
+
+  const handleUploadVideo = async (lesson: CourseLesson, file: File) => {
+    const allowed = ['video/mp4', 'video/quicktime', 'video/webm'];
+    if (!allowed.includes(file.type)) {
+      setUploadState(lesson.id, {
+        status: 'error',
+        error: 'Unsupported file type. Use MP4, MOV, or WebM.',
+        fileName: file.name,
+      });
+      return;
+    }
+    const maxSize = 512 * 1024 * 1024;
+    if (file.size <= 0 || file.size > maxSize) {
+      setUploadState(lesson.id, {
+        status: 'error',
+        error: 'File must be between 1 byte and 512 MB.',
+        fileName: file.name,
+      });
+      return;
+    }
+
+    setUploadState(lesson.id, {
+      status: 'requesting',
+      progress: 0,
+      error: null,
+      fileName: file.name,
+    });
+
+    try {
+      const link = await requestVideoUploadLink(
+        course.id,
+        lesson.id,
+        file.type,
+        file.size
+      );
+      setUploadState(lesson.id, { status: 'uploading', progress: 0 });
+
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', link.uploadUrl);
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable) {
+            const pct = Math.round((event.loaded / event.total) * 100);
+            setUploadState(lesson.id, { progress: pct });
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve();
+          } else {
+            reject(new Error(`Upload failed (${xhr.status})`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('Upload failed due to a network error.'));
+        xhr.send(file);
+      });
+
+      setUploadState(lesson.id, {
+        status: 'processing',
+        progress: 100,
+        error: null,
+      });
+      await onReload();
+    } catch (cause: unknown) {
+      const message =
+        cause instanceof Error
+          ? cause.message
+          : 'Could not upload the video. Please try again.';
+      setUploadState(lesson.id, { status: 'error', error: message });
     }
   };
 
@@ -562,11 +657,63 @@ export function CurriculumEditor({
                             )}
                           </p>
                           {lesson.type === VIDEO_TYPE && (
-                            <p className="instructor-lesson__note">
-                              Video: coming soon. Upload is not available yet, so
-                              this lesson cannot be made review-ready from this
-                              screen.
-                            </p>
+                            <div className="instructor-lesson__video">
+                              {(() => {
+                                const state = getUploadState(lesson.id);
+                                if (state.status === 'processing') {
+                                  return (
+                                    <p className="instructor-lesson__note">
+                                      Video uploaded. Processing on the server —
+                                      this may take a few minutes.
+                                    </p>
+                                  );
+                                }
+                                if (state.status === 'uploading') {
+                                  return (
+                                    <p className="instructor-lesson__note">
+                                      Uploading {state.fileName ?? 'video'}…{' '}
+                                      {state.progress}%
+                                    </p>
+                                  );
+                                }
+                                if (state.status === 'requesting') {
+                                  return (
+                                    <p className="instructor-lesson__note">
+                                      Preparing upload…
+                                    </p>
+                                  );
+                                }
+                                return (
+                                  <>
+                                    {state.error && (
+                                      <p className="instructor-lesson__note instructor-lesson__note--error">
+                                        {state.error}
+                                      </p>
+                                    )}
+                                    <label className="instructor-lesson__upload">
+                                      <span className="sr-only">
+                                        Upload video for {lesson.title}
+                                      </span>
+                                      <input
+                                        type="file"
+                                        accept="video/mp4,video/quicktime,video/webm"
+                                        disabled={actionsDisabled}
+                                        onChange={(event) => {
+                                          const file = event.target.files?.[0];
+                                          if (file) {
+                                            void handleUploadVideo(lesson, file);
+                                          }
+                                          event.target.value = '';
+                                        }}
+                                      />
+                                      <span className="ui-btn ui-btn--outline ui-btn--small">
+                                        Upload video
+                                      </span>
+                                    </label>
+                                  </>
+                                );
+                              })()}
+                            </div>
                           )}
                         </div>
 
@@ -677,7 +824,7 @@ export function CurriculumEditor({
                           }
                         }}
                         error={lessonErrors.type}
-                        hint="The backend defines the Video type. Video upload is coming soon."
+                        hint="Use 'Video' for video lessons, then upload the file after creating the lesson."
                         maxLength={32}
                         disabled={actionsDisabled}
                         required
@@ -702,7 +849,7 @@ export function CurriculumEditor({
                         }
                       }}
                       error={lessonErrors.contentLink}
-                      hint="Link to the lesson content. Video upload is not available yet."
+                        hint="For non-video lessons, link to the lesson content."
                       maxLength={512}
                       disabled={actionsDisabled}
                       required
@@ -860,11 +1007,9 @@ export function CurriculumView({ course }: { course: CourseDetail }) {
                               <Badge tone="teal">Free preview</Badge>
                             )}
                           </p>
-                          {lesson.type === VIDEO_TYPE && (
+                           {lesson.type === VIDEO_TYPE && (
                             <p className="instructor-lesson__note">
-                              Video: coming soon. Upload is not available yet, so
-                              this lesson cannot be made review-ready from this
-                              screen.
+                              Video lessons are uploaded in edit mode.
                             </p>
                           )}
                         </div>
