@@ -27,7 +27,7 @@ function AccessPanel({ title, children, actions }: AccessPanelProps) {
 }
 
 export function AdminGuard({ children }: { children: ReactNode }) {
-  const { isAuthenticated, roles } = useAuth();
+  const { isAuthenticated, meRoles } = useAuth();
   const location = useLocation();
 
   if (!isAuthenticated) {
@@ -54,7 +54,7 @@ export function AdminGuard({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!roles.includes('Admin')) {
+  if (!meRoles.includes('Admin')) {
     return (
       <AccessPanel
         title="You don't have access to the review area"

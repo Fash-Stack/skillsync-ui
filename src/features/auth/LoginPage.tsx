@@ -18,7 +18,7 @@ interface LoginLocationState {
 
 function getSafeReturnTo(raw: string | null | undefined): string {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
-    return '/';
+    return '/dashboard';
   }
   return raw;
 }

@@ -27,9 +27,9 @@ function BrandMark() {
 }
 
 export function PublicLayout({ children }: PublicLayoutProps) {
-  const { isAuthenticated, roles, logout } = useAuth();
-  const isInstructor = isAuthenticated && roles.includes('Instructor');
-  const isAdmin = isAuthenticated && roles.includes('Admin');
+  const { isAuthenticated, meRoles, logout } = useAuth();
+  const isInstructor = isAuthenticated && meRoles.includes('Instructor');
+  const isAdmin = isAuthenticated && meRoles.includes('Admin');
   const isOnline = useOnlineStatus();
 
   return (
@@ -93,6 +93,9 @@ export function PublicLayout({ children }: PublicLayoutProps) {
                 <Badge tone="teal" className="public-nav__badge">
                   Signed in
                 </Badge>
+                <LinkButton to="/dashboard" size="small" className="public-nav__cta">
+                  Dashboard
+                </LinkButton>
                 <Button variant="outline" size="small" onClick={() => void logout()}>
                   Log out
                 </Button>

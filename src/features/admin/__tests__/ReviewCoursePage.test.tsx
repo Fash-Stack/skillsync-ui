@@ -41,6 +41,7 @@ function makeCourse(overrides: Partial<CourseDetail> = {}): CourseDetail {
         ],
       },
     ],
+    returnedReason: null,
     ...overrides,
   };
 }

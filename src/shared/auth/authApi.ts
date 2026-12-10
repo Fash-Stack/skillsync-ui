@@ -41,11 +41,25 @@ export function evaluatePasswordRules(password: string): PasswordRuleCheck[] {
   ];
 }
 
-export async function registerUser(email: string, password: string): Promise<RegisterResponse> {
+export async function registerUser(
+  email: string,
+  password: string,
+  displayName: string
+): Promise<RegisterResponse> {
   return apiRequest<RegisterResponse>('/auth/register', {
     method: 'POST',
-    body: { email, password },
+    body: { email, password, displayName },
   });
+}
+
+export interface MeResponse {
+  id: string;
+  displayName: string;
+  roles: string[];
+}
+
+export async function getMe(): Promise<MeResponse> {
+  return apiRequest<MeResponse>('/auth/me', { auth: true });
 }
 
 export async function loginUser(email: string, password: string): Promise<AuthTokens> {
@@ -114,6 +128,8 @@ export function mapAuthError(error: unknown): string {
   switch (error.code) {
     case 'Identity.InvalidEmail':
       return 'Enter a valid email address.';
+    case 'Identity.InvalidDisplayName':
+      return 'Your display name must be 1–100 characters with no < or > symbols.';
     case 'Identity.WeakPassword':
       return 'Your password must meet all five rules below.';
     case 'Identity.DuplicateEmail':

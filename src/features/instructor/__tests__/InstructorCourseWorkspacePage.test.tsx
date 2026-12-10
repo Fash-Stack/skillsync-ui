@@ -24,6 +24,7 @@ function makeCourse(overrides: Partial<CourseDetail> = {}): CourseDetail {
     createdAtUtc: '2026-12-01T10:00:00Z',
     publishedAtUtc: null,
     sections: [],
+    returnedReason: null,
     ...overrides,
   };
 }
