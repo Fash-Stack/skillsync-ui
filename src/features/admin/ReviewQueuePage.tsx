@@ -88,12 +88,9 @@ function AdminPager({ page, totalPages, pageHref }: PagerProps) {
           Previous
         </LinkButton>
       ) : (
-        <span
-          className="ui-btn ui-btn--outline ui-btn--small admin-pager__disabled"
-          aria-disabled="true"
-        >
+        <Button variant="outline" size="small" disabled>
           Previous
-        </span>
+        </Button>
       )}
 
       <p className="admin-pager__status">
@@ -105,12 +102,9 @@ function AdminPager({ page, totalPages, pageHref }: PagerProps) {
           Next
         </LinkButton>
       ) : (
-        <span
-          className="ui-btn ui-btn--outline ui-btn--small admin-pager__disabled"
-          aria-disabled="true"
-        >
+        <Button variant="outline" size="small" disabled>
           Next
-        </span>
+        </Button>
       )}
     </nav>
   );
@@ -178,6 +172,14 @@ function ReviewQueueContent() {
       headingRef.current?.focus();
     }
   }, [page]);
+
+  const didInitialFocus = useRef(false);
+  useEffect(() => {
+    if (status === 'success' && !didInitialFocus.current) {
+      didInitialFocus.current = true;
+      headingRef.current?.focus();
+    }
+  }, [status]);
 
   useEffect(() => {
     if (!isOnline || status === 'error') {

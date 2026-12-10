@@ -145,6 +145,25 @@ function ReviewCourseContent() {
   }, [mode]);
 
   useEffect(() => {
+    if (mode === 'none') return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || busy) return;
+
+      const triggerId =
+        mode === 'approve' ? 'admin-approve-trigger' : 'admin-return-trigger';
+
+      setMode('none');
+      setReasonError(null);
+      setActionError(null);
+      document.getElementById(triggerId)?.focus();
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [mode, busy]);
+
+  useEffect(() => {
     if (course) {
       document.title = `Review: ${course.title} — SkillSync`;
     }
@@ -538,11 +557,11 @@ function ReviewCourseContent() {
                   </div>
                   <div className="admin-details__row">
                     <dt>Instructor ID</dt>
-                    <dd>{course.instructorId}</dd>
+                    <dd className="admin-details__mono">{course.instructorId}</dd>
                   </div>
                   <div className="admin-details__row">
                     <dt>Course ID</dt>
-                    <dd>{course.id}</dd>
+                    <dd className="admin-details__mono">{course.id}</dd>
                   </div>
                 </dl>
               </div>

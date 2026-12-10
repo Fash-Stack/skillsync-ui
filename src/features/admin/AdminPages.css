@@ -533,6 +533,13 @@
   overflow-wrap: anywhere;
 }
 
+.admin-details__mono {
+  font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: var(--text-small);
+  color: var(--color-text-muted);
+  word-break: break-all;
+}
+
 .admin-section-list {
   list-style: none;
   margin: 0;
