@@ -5,6 +5,7 @@ import { parseAccessToken } from '../tokenStorage';
 
 describe('evaluatePasswordRules', () => {
   it('flags missing rules on weak passwords and passes when all 5 rules are met', () => {
+
     const weak = evaluatePasswordRules('abc1'); // ggignore
     expect(weak.find((r) => r.id === 'length')?.met).toBe(false);
     expect(weak.find((r) => r.id === 'upper')?.met).toBe(false);
@@ -15,10 +16,12 @@ describe('evaluatePasswordRules', () => {
     const strong = evaluatePasswordRules('SkillSync2026!'); // ggignore
     expect(strong.every((r) => r.met)).toBe(true);
   });
+
 });
 
 describe('mapAuthError', () => {
   it('maps ProblemDetails error codes, 429, 500, and network errors cleanly', () => {
+    
     expect(
       mapAuthError(
         new ApiError({
