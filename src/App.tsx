@@ -38,6 +38,15 @@ const LoginPage = lazy(() =>
 const ConfirmEmailPage = lazy(() =>
   import('./features/auth/ConfirmEmailPage').then((m) => ({ default: m.ConfirmEmailPage }))
 );
+const ResendConfirmationPage = lazy(() =>
+  import('./features/auth/ResendConfirmationPage').then((m) => ({ default: m.ResendConfirmationPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('./features/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import('./features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }))
+);
 const StudentDashboard = lazy(() =>
   import('./features/dashboard/StudentDashboard').then((m) => ({ default: m.StudentDashboard }))
 );
@@ -63,20 +72,6 @@ function RouteFallback() {
     >
       Loading…
     </div>
-  );
-}
-
-function PendingAuthScreen({ title, description }: { title: string; description: string }) {
-  return (
-    <PublicLayout>
-      <div className="container reading-container not-found-page">
-        <h1>{title}</h1>
-        <p className="not-found-page__desc">{description}</p>
-        <LinkButton to="/login" variant="outline">
-          Back to log in
-        </LinkButton>
-      </div>
-    </PublicLayout>
   );
 }
 
@@ -126,31 +121,13 @@ export function App() {
             <Route path="/dashboard/admin" element={<AdminDashboard />} />
             <Route
               path="/resend-confirmation"
-              element={
-                <PendingAuthScreen
-                  title="Resend confirmation email"
-                  description="This screen is next in the build order."
-                />
-              }
+              element={<ResendConfirmationPage />}
             />
             <Route
               path="/forgot-password"
-              element={
-                <PendingAuthScreen
-                  title="Forgot password"
-                  description="This screen is next in the build order."
-                />
-              }
+              element={<ForgotPasswordPage />}
             />
-            <Route
-              path="/reset-password"
-              element={
-                <PendingAuthScreen
-                  title="Reset password"
-                  description="This screen is next in the build order."
-                />
-              }
-            />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="*" element={<NotFoundScreen />} />
           </Routes>
         </Suspense>
