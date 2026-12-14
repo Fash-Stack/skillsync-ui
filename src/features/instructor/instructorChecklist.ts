@@ -1,4 +1,4 @@
-import type { CourseDetail } from './instructorApi';
+import type { CourseDetail, CourseLesson } from './instructorApi';
 
 export type PublishRuleState = 'met' | 'missing' | 'unknown';
 
@@ -18,6 +18,50 @@ export function evaluatePublishRules(course: CourseDetail): PublishRule[] {
     (section) => section.lessons.length === 0
   );
   const videoLessons = lessons.filter((lesson) => lesson.type === VIDEO_TYPE);
+
+  const titles = (list: CourseLesson[]) =>
+    list.map((lesson) => lesson.title).join(', ');
+  const notReadyVideos = videoLessons.filter(
+    (lesson) => lesson.videoStatus !== 'Ready'
+  );
+  const failedVideos = notReadyVideos.filter(
+    (lesson) => lesson.videoStatus === 'Failed'
+  );
+  const pendingVideos = notReadyVideos.filter(
+    (lesson) =>
+      lesson.videoStatus === 'Uploading' ||
+      lesson.videoStatus === 'Processing'
+  );
+  const notUploadedVideos = notReadyVideos.filter(
+    (lesson) => lesson.videoStatus === 'None'
+  );
+  const unknownVideos = notReadyVideos.filter(
+    (lesson) => lesson.videoStatus == null
+  );
+
+  let videoState: PublishRuleState = 'met';
+  let videoDetail: string | undefined;
+
+  if (notReadyVideos.length > 0) {
+    if (failedVideos.length > 0) {
+      videoState = 'missing';
+      videoDetail = `Video processing failed: ${titles(
+        failedVideos
+      )}. Upload the video again.`;
+    } else if (pendingVideos.length > 0) {
+      videoState = 'missing';
+      videoDetail = `Still uploading or processing: ${titles(
+        pendingVideos
+      )}.`;
+    } else if (notUploadedVideos.length > 0) {
+      videoState = 'missing';
+      videoDetail = `No video uploaded yet: ${titles(notUploadedVideos)}.`;
+    } else if (unknownVideos.length > 0) {
+      videoState = 'unknown';
+      videoDetail =
+        'Video status is not available. Reload the course and try again.';
+    }
+  }
 
   return [
     {
@@ -66,11 +110,8 @@ export function evaluatePublishRules(course: CourseDetail): PublishRule[] {
       id: 'video',
       label:
         'Every video lesson needs a ready video before a course can be submitted for review.',
-      state: videoLessons.length === 0 ? 'met' : 'unknown',
-      detail:
-        videoLessons.length === 0
-          ? undefined
-          : 'Video upload is coming soon, and the course API does not expose video readiness. Submitting will tell you if a video is not ready.',
+      state: videoState,
+      detail: videoDetail,
     },
   ];
 }

@@ -13,13 +13,20 @@ import {
   moveSection,
   removeLesson,
   removeSection,
-  requestVideoUploadLink,
   type CourseDetail,
   type CourseLesson,
   type CourseSection,
 } from './instructorApi';
+import { useCourseVideoPolling } from './useCourseVideoPolling';
+import { useVideoUpload } from './useVideoUpload';
 
 const VIDEO_TYPE = 'Video';
+
+function formatVideoDuration(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const rest = seconds % 60;
+  return `${minutes}:${String(rest).padStart(2, '0')}`;
+}
 
 interface LessonDraft {
   title: string;
@@ -92,28 +99,17 @@ export function CurriculumEditor({
   const [confirm, setConfirm] = useState<ConfirmTarget | null>(null);
   const [focusNonce, setFocusNonce] = useState(0);
 
-  type UploadState = {
-    status: 'idle' | 'requesting' | 'uploading' | 'processing' | 'error';
-    progress: number;
-    error: string | null;
-    fileName: string | null;
-  };
-  const [uploadStates, setUploadStates] = useState<Record<string, UploadState>>({});
+  const {
+    getState: getUploadState,
+    start: startUpload,
+    cancel: cancelUpload,
+    retry: retryUpload,
+  } = useVideoUpload(course.id, () => void onReload());
+  const { timedOut: videoPollTimedOut } = useCourseVideoPolling(
+    course,
+    onReload
+  );
 
-  const getUploadState = (lessonId: string): UploadState =>
-    uploadStates[lessonId] ?? {
-      status: 'idle',
-      progress: 0,
-      error: null,
-      fileName: null,
-    };
-
-  const setUploadState = (lessonId: string, next: Partial<UploadState>) => {
-    setUploadStates((current) => ({
-      ...current,
-      [lessonId]: { ...getUploadState(lessonId), ...next },
-    }));
-  };
   const focusTargetRef = useRef<string | null>(null);
 
   const confirmRef = useRef<HTMLDivElement | null>(null);
@@ -184,75 +180,135 @@ export function CurriculumEditor({
     }
   };
 
-  const handleUploadVideo = async (lesson: CourseLesson, file: File) => {
-    const allowed = ['video/mp4', 'video/quicktime', 'video/webm'];
-    if (!allowed.includes(file.type)) {
-      setUploadState(lesson.id, {
-        status: 'error',
-        error: 'Unsupported file type. Use MP4, MOV, or WebM.',
-        fileName: file.name,
-      });
-      return;
+  const handleRetryUpload = (lesson: CourseLesson) => {
+    if (!retryUpload(lesson.id)) {
+      document.getElementById(`video-file-${lesson.id}`)?.click();
     }
-    const maxSize = 512 * 1024 * 1024;
-    if (file.size <= 0 || file.size > maxSize) {
-      setUploadState(lesson.id, {
-        status: 'error',
-        error: 'File must be between 1 byte and 512 MB.',
-        fileName: file.name,
-      });
-      return;
+  };
+
+  const renderUploadStatus = (lesson: CourseLesson) => {
+    const local = getUploadState(lesson.id);
+    const serverStatus = lesson.videoStatus ?? 'None';
+    const tryAgain = () => (
+      <Button
+        variant="outline"
+        size="small"
+        onClick={() => handleRetryUpload(lesson)}
+      >
+        Try again
+      </Button>
+    );
+
+    if (local.phase === 'requesting') {
+      return <p className="instructor-upload__note">Requesting upload link…</p>;
     }
 
-    setUploadState(lesson.id, {
-      status: 'requesting',
-      progress: 0,
-      error: null,
-      fileName: file.name,
-    });
-
-    try {
-      const link = await requestVideoUploadLink(
-        course.id,
-        lesson.id,
-        file.type,
-        file.size
+    if (local.phase === 'uploading') {
+      return (
+        <div className="instructor-upload__progress">
+          <p className="instructor-upload__note">
+            Uploading {local.fileName ?? 'video'}… {local.progress}%
+          </p>
+          <div
+            className="instructor-upload__bar"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={local.progress}
+            aria-label="Video upload progress"
+          >
+            <span
+              className="instructor-upload__bar-fill"
+              style={{ width: `${local.progress}%` }}
+            />
+          </div>
+          <div className="instructor-upload__actions">
+            <Button
+              variant="outline"
+              size="small"
+              onClick={() => cancelUpload(lesson.id)}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
       );
-      setUploadState(lesson.id, { status: 'uploading', progress: 0 });
-
-      await new Promise<void>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('PUT', link.uploadUrl);
-        xhr.upload.onprogress = (event) => {
-          if (event.lengthComputable) {
-            const pct = Math.round((event.loaded / event.total) * 100);
-            setUploadState(lesson.id, { progress: pct });
-          }
-        };
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            resolve();
-          } else {
-            reject(new Error(`Upload failed (${xhr.status})`));
-          }
-        };
-        xhr.onerror = () => reject(new Error('Upload failed due to a network error.'));
-        xhr.send(file);
-      });
-
-      setUploadState(lesson.id, {
-        status: 'processing',
-        progress: 100,
-        error: null,
-      });
-      await onReload();
-    } catch (cause: unknown) {
-      const message =
-        cause instanceof Error
-          ? cause.message
-          : 'Could not upload the video. Please try again.';
-      setUploadState(lesson.id, { status: 'error', error: message });
     }
+
+    if (serverStatus === 'Ready') {
+      return (
+        <p className="instructor-upload__note instructor-upload__note--success">
+          Video ready
+          {lesson.durationSeconds
+            ? ` (${formatVideoDuration(lesson.durationSeconds)})`
+            : ''}
+          .
+        </p>
+      );
+    }
+
+    if (local.phase === 'error') {
+      return (
+        <>
+          <p className="instructor-upload__note instructor-upload__note--error">
+            {local.error ?? 'The upload failed.'}
+          </p>
+          {tryAgain()}
+        </>
+      );
+    }
+
+    if (serverStatus === 'Failed') {
+      return (
+        <>
+          <p className="instructor-upload__note instructor-upload__note--error">
+            {lesson.failureReason ?? 'Video processing failed.'}
+          </p>
+          {tryAgain()}
+        </>
+      );
+    }
+
+    if (local.phase === 'uploaded') {
+      return (
+        <p className="instructor-upload__note">
+          Upload complete. Processing on the server…
+        </p>
+      );
+    }
+
+    if (local.phase === 'cancelled') {
+      return (
+        <>
+          <p className="instructor-upload__note">Upload cancelled.</p>
+          <p className="instructor-upload__server">
+            Server status: {serverStatus}
+          </p>
+          {tryAgain()}
+        </>
+      );
+    }
+
+    if (serverStatus === 'Uploading') {
+      return (
+        <>
+          <p className="instructor-upload__note">
+            The server says this video is still uploading, but no upload is
+            running in this browser. It may have been cancelled or started on
+            another device.
+          </p>
+          {tryAgain()}
+        </>
+      );
+    }
+
+    if (serverStatus === 'Processing') {
+      return (
+        <p className="instructor-upload__note">Processing on the server…</p>
+      );
+    }
+
+    return null;
   };
 
   const focusLessonField = (field: LessonField) => {
@@ -436,10 +492,15 @@ export function CurriculumEditor({
     }
   };
 
+  const cancelConfirmRef = useRef(cancelConfirm);
+  useEffect(() => {
+    cancelConfirmRef.current = cancelConfirm;
+  });
+
   useEffect(() => {
     if (!confirm) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') cancelConfirm();
+      if (event.key === 'Escape') cancelConfirmRef.current();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -667,62 +728,49 @@ export function CurriculumEditor({
                             )}
                           </p>
                           {lesson.type === VIDEO_TYPE && (
-                            <div className="instructor-lesson__video">
-                              {(() => {
-                                const state = getUploadState(lesson.id);
-                                if (state.status === 'processing') {
-                                  return (
-                                    <p className="instructor-lesson__note">
-                                      Video uploaded. Processing on the server —
-                                      this may take a few minutes.
-                                    </p>
-                                  );
-                                }
-                                if (state.status === 'uploading') {
-                                  return (
-                                    <p className="instructor-lesson__note">
-                                      Uploading {state.fileName ?? 'video'}…{' '}
-                                      {state.progress}%
-                                    </p>
-                                  );
-                                }
-                                if (state.status === 'requesting') {
-                                  return (
-                                    <p className="instructor-lesson__note">
-                                      Preparing upload…
-                                    </p>
-                                  );
-                                }
-                                return (
-                                  <>
-                                    {state.error && (
-                                      <p className="instructor-lesson__note instructor-lesson__note--error">
-                                        {state.error}
-                                      </p>
-                                    )}
-                                    <label className="instructor-lesson__upload">
-                                      <span className="sr-only">
-                                        Upload video for {lesson.title}
-                                      </span>
-                                      <input
-                                        type="file"
-                                        accept="video/mp4,video/quicktime,video/webm"
-                                        disabled={actionsDisabled}
-                                        onChange={(event) => {
-                                          const file = event.target.files?.[0];
-                                          if (file) {
-                                            void handleUploadVideo(lesson, file);
-                                          }
-                                          event.target.value = '';
-                                        }}
-                                      />
-                                      <span className="ui-btn ui-btn--outline ui-btn--small">
-                                        Upload video
-                                      </span>
-                                    </label>
-                                  </>
-                                );
-                              })()}
+                            <div className="instructor-upload">
+                              {renderUploadStatus(lesson)}
+
+                              {videoPollTimedOut &&
+                                (lesson.videoStatus === 'Uploading' ||
+                                  lesson.videoStatus === 'Processing') && (
+                                  <p className="instructor-upload__note instructor-upload__note--error">
+                                    This is taking longer than expected.
+                                  </p>
+                                )}
+
+                              <div className="instructor-upload__actions">
+                                <label className="instructor-upload__picker">
+                                  <span className="sr-only">
+                                    Upload video for {lesson.title}
+                                  </span>
+                                  <input
+                                    id={`video-file-${lesson.id}`}
+                                    type="file"
+                                    accept="video/mp4,video/quicktime,video/webm"
+                                    disabled={
+                                      actionsDisabled ||
+                                      getUploadState(lesson.id).phase ===
+                                        'uploading' ||
+                                      getUploadState(lesson.id).phase ===
+                                        'requesting'
+                                    }
+                                    onChange={(event) => {
+                                      const file = event.target.files?.[0];
+                                      if (file) {
+                                        void startUpload(lesson.id, file);
+                                      }
+                                      event.target.value = '';
+                                    }}
+                                  />
+                                  <span className="ui-btn ui-btn--outline ui-btn--small">
+                                    {lesson.videoStatus &&
+                                    lesson.videoStatus !== 'None'
+                                      ? 'Replace video'
+                                      : 'Upload video'}
+                                  </span>
+                                </label>
+                              </div>
                             </div>
                           )}
                         </div>
