@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import MuxPlayer from '@mux/mux-player-react/lazy';
 import { PublicLayout } from '../../app/PublicLayout';
 import { ApiError } from '../../shared/api/apiClient';
 import { useOnlineStatus } from '../../shared/hooks/useOnlineStatus';
@@ -95,9 +96,11 @@ export function CourseDetailPage() {
       setPlayUrl(link.playUrl);
     } catch (cause: unknown) {
       const msg =
-        cause instanceof ApiError
-          ? cause.detail || cause.message
-          : 'Could not load the preview.';
+        cause instanceof ApiError && cause.code === 'Catalogue.VideoNotReady'
+          ? 'Preview video is not ready yet.'
+          : cause instanceof ApiError
+            ? cause.detail || cause.message
+            : 'Could not load the preview.';
       setPlayError(msg);
     } finally {
       setPlayLoading(false);
@@ -179,10 +182,14 @@ export function CourseDetailPage() {
                             {playLoading && <p>Loading preview…</p>}
                             {playError && <Alert tone="error" title="Preview unavailable">{playError}</Alert>}
                             {playUrl && (
-                              <video
+                              <MuxPlayer
                                 className="course-detail__video"
                                 src={playUrl}
-                                controls
+                                streamType="on-demand"
+                                metadata={{
+                                  video_id: lesson.id,
+                                  video_title: lesson.title,
+                                }}
                                 autoPlay
                               />
                             )}

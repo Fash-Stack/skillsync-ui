@@ -25,6 +25,12 @@ export interface CourseLesson {
   durationMinutes: number;
   freePreview: boolean;
   position: number;
+  /** Owner/Admin only. Video lesson with no upload yet is "None"; non-video is null. */
+  videoStatus: string | null;
+  /** Owner/Admin only. Video length in seconds, set when Ready. */
+  durationSeconds: number | null;
+  /** Owner/Admin only. Set only when the video status is Failed. */
+  failureReason: string | null;
 }
 
 export interface CourseSection {
@@ -77,7 +83,7 @@ export interface AddLessonInput {
 }
 
 export interface VideoUploadLink {
-  assetId: string;
+  uploadId: string;
   uploadUrl: string;
 }
 
