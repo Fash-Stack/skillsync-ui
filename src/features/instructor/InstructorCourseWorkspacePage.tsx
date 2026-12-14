@@ -260,6 +260,15 @@ function InstructorCourseWorkspaceContent() {
     document.getElementById('delete-course-trigger')?.focus();
   };
 
+  useEffect(() => {
+    if (!confirmDelete) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') cancelDelete();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [confirmDelete]);
+
   if (!isOnline) {
     return (
       <section className="instructor-page" aria-labelledby="workspace-offline-heading">
@@ -570,39 +579,41 @@ function InstructorCourseWorkspaceContent() {
               )}
 
               {confirmDelete && (
-                <div
-                  className="instructor-confirm"
-                  role="group"
-                  aria-labelledby="delete-course-heading"
-                  tabIndex={-1}
-                  ref={deleteConfirmRef}
-                >
-                  <h2
-                    id="delete-course-heading"
-                    className="instructor-confirm__title"
+                <div className="instructor-confirm-overlay">
+                  <div
+                    className="instructor-confirm"
+                    role="group"
+                    aria-labelledby="delete-course-heading"
+                    tabIndex={-1}
+                    ref={deleteConfirmRef}
                   >
-                    Delete this draft course?
-                  </h2>
-                  <p>
-                    This permanently removes the course, its sections, and every
-                    lesson. This cannot be undone.
-                  </p>
-                  <div className="instructor-confirm__actions">
-                    <Button
-                      variant="danger"
-                      onClick={() => void handleDelete()}
-                      busy={busy === 'delete'}
-                      disabled={busy !== null && busy !== 'delete'}
+                    <h2
+                      id="delete-course-heading"
+                      className="instructor-confirm__title"
                     >
-                      Yes, delete course
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={cancelDelete}
-                      disabled={busy !== null}
-                    >
-                      Cancel
-                    </Button>
+                      Delete this draft course?
+                    </h2>
+                    <p>
+                      This permanently removes the course, its sections, and every
+                      lesson. This cannot be undone.
+                    </p>
+                    <div className="instructor-confirm__actions">
+                      <Button
+                        variant="danger"
+                        onClick={() => void handleDelete()}
+                        busy={busy === 'delete'}
+                        disabled={busy !== null && busy !== 'delete'}
+                      >
+                        Yes, delete course
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={cancelDelete}
+                        disabled={busy !== null}
+                      >
+                        Cancel
+                      </Button>
+                    </div>
                   </div>
                 </div>
               )}

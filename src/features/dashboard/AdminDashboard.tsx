@@ -32,10 +32,7 @@ function ReviewQueueItem({ course }: { course: CourseListItem }) {
           {formatCoursePrice(course.price, course.currency)}
         </p>
         {course.shortDescription && (
-          <p
-            className="dash-recent-item__next-action"
-            style={{ marginTop: 0 }}
-          >
+          <p className="dash-recent-item__next-action">
             {course.shortDescription}
           </p>
         )}
@@ -168,12 +165,8 @@ function AdminDashboardContent() {
               {Array.from({ length: SKELETON_COUNT }, (_, i) => (
                 <div
                   key={i}
-                  className="dash-skeleton"
+                  className="dash-skeleton dash-skeleton--row"
                   aria-hidden="true"
-                  style={{
-                    minHeight: '72px',
-                    marginBottom: 'var(--space-3)',
-                  }}
                 />
               ))}
             </div>
@@ -184,32 +177,11 @@ function AdminDashboardContent() {
               className="dash-section"
               aria-labelledby="admin-queue-heading"
             >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: 'var(--space-3)',
-                  marginBottom: 'var(--space-4)',
-                }}
-              >
-                <h2
-                  id="admin-queue-heading"
-                  className="dash-section__title"
-                  style={{ marginBottom: 0 }}
-                >
+              <div className="dash-section__header">
+                <h2 id="admin-queue-heading" className="dash-section__title">
                   Waiting for review
                 </h2>
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: 'var(--text-small)',
-                    fontWeight: 600,
-                    color: 'var(--color-text-secondary)',
-                  }}
-                  aria-live="polite"
-                >
+                <p className="dash-section__count" aria-live="polite">
                   {totalCount === 0
                     ? 'None waiting'
                     : totalCount === 1
@@ -238,7 +210,7 @@ function AdminDashboardContent() {
                     ))}
                   </ul>
                   {totalCount > REVIEW_PAGE_SIZE && (
-                    <div style={{ marginTop: 'var(--space-4)' }}>
+                    <div className="dash-more">
                       <LinkButton
                         to="/admin/reviews"
                         variant="outline"

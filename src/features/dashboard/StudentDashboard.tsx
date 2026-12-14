@@ -29,9 +29,8 @@ function CourseStripSkeleton() {
       {Array.from({ length: SKELETON_COUNT }, (_, i) => (
         <div
           key={i}
-          className="dash-skeleton"
+          className="dash-skeleton dash-skeleton--strip"
           aria-hidden="true"
-          style={{ minHeight: '160px' }}
         />
       ))}
     </div>
@@ -147,10 +146,7 @@ function CourseStrip() {
   }
 
   return (
-    <ul
-      className="dash-course-strip"
-      style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 'var(--space-4)' }}
-    >
+    <ul className="dash-course-strip">
       {courses.map((course) => (
         <li key={course.id}>
           <CourseStripCard course={course} />
@@ -208,7 +204,7 @@ export function StudentDashboard() {
               Courses to explore
             </h2>
             <CourseStrip />
-            <div style={{ marginTop: 'var(--space-4)' }}>
+            <div className="dash-more">
               <LinkButton to="/courses" variant="outline" size="small">
                 See all courses
               </LinkButton>

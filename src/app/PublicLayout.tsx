@@ -120,7 +120,7 @@ export function PublicLayout({ children }: PublicLayoutProps) {
 
       <footer className="public-footer">
         <div className="container public-footer__grid">
-          <div>
+          <div className="public-footer__brand-col">
             <div className="public-footer__brand">
               <BrandMark />
               <span>SkillSync</span>
@@ -133,17 +133,22 @@ export function PublicLayout({ children }: PublicLayoutProps) {
             </p>
           </div>
 
-          <nav className="public-footer__links" aria-label="Footer links">
-            {isInstructor && (
-              <Link to="/instructor/courses">My courses</Link>
-            )}
+          <nav className="public-footer__col" aria-label="Explore">
+            <h2 className="public-footer__col-title">Explore</h2>
             <Link to="/courses">Browse courses</Link>
-            <Link to="/register">Create account</Link>
-            <Link to="/login">Log in</Link>
             <a href="/#how-it-works">How the Path works</a>
             <a href="/#payment-in-parts">Pay in parts</a>
             <a href="/#for-tutors">Teach on SkillSync</a>
             <a href="/#questions">Questions &amp; answers</a>
+          </nav>
+
+          <nav className="public-footer__col" aria-label="Account">
+            <h2 className="public-footer__col-title">Account</h2>
+            {isInstructor && (
+              <Link to="/instructor/courses">My courses</Link>
+            )}
+            <Link to="/register">Create account</Link>
+            <Link to="/login">Log in</Link>
           </nav>
         </div>
       </footer>

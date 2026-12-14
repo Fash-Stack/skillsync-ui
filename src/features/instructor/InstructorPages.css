@@ -556,14 +556,27 @@
 
 /* Confirmations and alerts */
 
+.instructor-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background-color: rgba(20, 38, 46, 0.5);
+}
+
 .instructor-confirm {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  width: 100%;
+  max-width: 480px;
   padding: var(--space-4);
   background-color: var(--color-error-soft);
   border: 1px solid var(--color-error);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
 }
 
 .instructor-confirm:focus {

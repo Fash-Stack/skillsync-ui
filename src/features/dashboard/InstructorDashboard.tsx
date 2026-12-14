@@ -86,10 +86,7 @@ function RecentCourseItem({ course }: { course: InstructorCourse }) {
         </h3>
         <p className="dash-recent-item__next-action">{nextAction}</p>
         {publishedLabel && (
-          <p
-            className="dash-recent-item__next-action"
-            style={{ marginTop: 0 }}
-          >
+          <p className="dash-recent-item__next-action">
             Published {publishedLabel}
           </p>
         )}
@@ -144,9 +141,8 @@ function AttentionItem({ course }: { course: InstructorCourse }) {
 function SkeletonRow() {
   return (
     <div
-      className="dash-skeleton"
+      className="dash-skeleton dash-skeleton--row"
       aria-hidden="true"
-      style={{ minHeight: '72px', marginBottom: 'var(--space-3)' }}
     />
   );
 }
@@ -250,7 +246,6 @@ function InstructorDashboardContent() {
               role="alert"
               ref={alertRef}
               tabIndex={-1}
-              style={{ marginBottom: 'var(--space-6)' }}
             >
               <Badge tone="amber">No connection</Badge>
               <h2 className="dash-state__title">You are offline</h2>
@@ -265,7 +260,6 @@ function InstructorDashboardContent() {
               ref={alertRef}
               tabIndex={-1}
               className="dash-state"
-              style={{ marginBottom: 'var(--space-6)' }}
             >
               <Alert
                 tone="error"
@@ -301,9 +295,8 @@ function InstructorDashboardContent() {
                   {Array.from({ length: 4 }, (_, i) => (
                     <div
                       key={i}
-                      className="dash-skeleton"
+                      className="dash-skeleton dash-skeleton--stat"
                       aria-hidden="true"
-                      style={{ minHeight: '100px' }}
                     />
                   ))}
                 </div>
@@ -380,7 +373,7 @@ function InstructorDashboardContent() {
                   Create your first course and build its curriculum. When it
                   passes review it will appear in the public catalogue.
                 </p>
-                <div style={{ marginTop: 'var(--space-4)' }}>
+                <div className="dash-more">
                   <LinkButton to="/instructor/courses/new" size="small">
                     Create a course
                   </LinkButton>
@@ -397,7 +390,7 @@ function InstructorDashboardContent() {
             )}
 
             {status === 'success' && courses.length > RECENT_MAX && (
-              <div style={{ marginTop: 'var(--space-4)' }}>
+              <div className="dash-more">
                 <LinkButton
                   to="/instructor/courses"
                   variant="outline"
