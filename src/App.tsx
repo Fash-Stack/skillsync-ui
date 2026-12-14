@@ -62,13 +62,7 @@ function RouteFallback() {
     <div
       role="status"
       aria-live="polite"
-      style={{
-        minHeight: '60vh',
-        display: 'grid',
-        placeItems: 'center',
-        color: 'var(--color-text-secondary)',
-        fontSize: 'var(--text-body)',
-      }}
+      className="route-fallback"
     >
       Loading…
     </div>

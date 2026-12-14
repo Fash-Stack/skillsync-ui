@@ -116,14 +116,13 @@ export function CurriculumEditor({
   };
   const focusTargetRef = useRef<string | null>(null);
 
+  const confirmRef = useRef<HTMLDivElement | null>(null);
   const errorRef = useRef<HTMLDivElement | null>(null);
   const sectionTitleRef = useRef<HTMLInputElement | null>(null);
   const lessonTitleRef = useRef<HTMLInputElement | null>(null);
   const lessonTypeRef = useRef<HTMLInputElement | null>(null);
   const lessonContentRef = useRef<HTMLInputElement | null>(null);
   const lessonDurationRef = useRef<HTMLInputElement | null>(null);
-  const confirmRef = useRef<HTMLDivElement | null>(null);
-
   useEffect(() => {
     if (error) {
       errorRef.current?.focus();
@@ -437,6 +436,15 @@ export function CurriculumEditor({
     }
   };
 
+  useEffect(() => {
+    if (!confirm) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') cancelConfirm();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [confirm]);
+
   const handleConfirmDelete = async () => {
     if (!confirm || actionsDisabled) return;
 
@@ -517,45 +525,47 @@ export function CurriculumEditor({
       )}
 
       {confirm && (
-        <div
-          className="instructor-confirm"
-          role="group"
-          aria-labelledby="curriculum-confirm-heading"
-          tabIndex={-1}
-          ref={confirmRef}
-        >
-          <h3 id="curriculum-confirm-heading" className="instructor-confirm__title">
-            {confirm.state.kind === 'section'
-              ? `Delete the section “${confirm.state.title}”?`
-              : `Delete the lesson “${confirm.state.title}”?`}
-          </h3>
-          <p>
-            {confirm.state.kind === 'section'
-              ? `This also deletes ${
-                  confirm.state.lessonCount === 1
-                    ? '1 lesson'
-                    : `${confirm.state.lessonCount} lessons`
-                } inside it. This cannot be undone.`
-              : 'This cannot be undone.'}
-          </p>
-          <div className="instructor-confirm__actions">
-            <Button
-              variant="danger"
-              onClick={() => void handleConfirmDelete()}
-              busy={busyKey?.startsWith('delete-') ?? false}
-              disabled={disabled || (isBusy && !busyKey?.startsWith('delete-'))}
-            >
+        <div className="instructor-confirm-overlay">
+          <div
+            className="instructor-confirm"
+            role="group"
+            aria-labelledby="curriculum-confirm-heading"
+            tabIndex={-1}
+            ref={confirmRef}
+          >
+            <h3 id="curriculum-confirm-heading" className="instructor-confirm__title">
               {confirm.state.kind === 'section'
-                ? 'Yes, delete section'
-                : 'Yes, delete lesson'}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={cancelConfirm}
-              disabled={isBusy}
-            >
-              Cancel
-            </Button>
+                ? `Delete the section "${confirm.state.title}"?`
+                : `Delete the lesson "${confirm.state.title}"?`}
+            </h3>
+            <p>
+              {confirm.state.kind === 'section'
+                ? `This also deletes ${
+                    confirm.state.lessonCount === 1
+                      ? '1 lesson'
+                      : `${confirm.state.lessonCount} lessons`
+                  } inside it. This cannot be undone.`
+                : 'This cannot be undone.'}
+            </p>
+            <div className="instructor-confirm__actions">
+              <Button
+                variant="danger"
+                onClick={() => void handleConfirmDelete()}
+                busy={busyKey?.startsWith('delete-') ?? false}
+                disabled={disabled || (isBusy && !busyKey?.startsWith('delete-'))}
+              >
+                {confirm.state.kind === 'section'
+                  ? 'Yes, delete section'
+                  : 'Yes, delete lesson'}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={cancelConfirm}
+                disabled={isBusy}
+              >
+                Cancel
+              </Button>
+            </div>
           </div>
         </div>
       )}

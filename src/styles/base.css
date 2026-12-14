@@ -132,6 +132,14 @@ a:hover {
   max-width: var(--container-reading);
 }
 
+.route-fallback {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+}
+
 .not-found-page {
   padding-block: var(--space-12);
 }
